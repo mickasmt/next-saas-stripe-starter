@@ -1,0 +1,41 @@
+---
+title: AnyOAuth
+description: Optional Google, GitHub or passwordless email sign-in through AnyOAuth.
+---
+
+AnyOAuth is an OAuth 2.0 broker for Google, GitHub and passwordless email. It is optional: the provider is only registered when both `ANYOAUTH_CLIENT_ID` and `ANYOAUTH_CLIENT_SECRET` are set, and the button only shows up when those values exist.
+
+## Configure AnyOAuth
+
+1. Create an AnyOAuth project and add the redirect URI:
+
+```txt
+http://localhost:3000/api/auth/callback/anyoauth
+https://your-domain.com/api/auth/callback/anyoauth
+```
+
+2. Add the credentials to `.env`:
+
+```bash
+ANYOAUTH_CLIENT_ID=...
+ANYOAUTH_CLIENT_SECRET=...
+# Optional: google (default), github or email
+ANYOAUTH_PROVIDER=google
+```
+
+3. Restart `pnpm dev` and open `/login` — a **Continue with AnyOAuth** button appears beside Google.
+
+<Callout type="warn">
+  The redirect URI is built from `BETTER_AUTH_URL`. If it does not match the
+  callback registered in AnyOAuth exactly (protocol, domain, no trailing slash),
+  the provider rejects the sign-in.
+</Callout>
+
+## How it works
+
+- The provider is registered with Better Auth's `genericOAuth` plugin (`lib/auth/anyoauth.ts`, added in `lib/auth/server.ts` only when configured).
+- It requests scope `profile` from `https://api.anyoauth.com/authorize` with PKCE S256 and the chosen upstream `provider`, exchanges the code at `https://api.anyoauth.com/v1/token`, and reads the normalized profile from `https://api.anyoauth.com/v1/profile`.
+- `accountSubject` uses the profile's `subject`; `mapProfileToUser` maps `name` / `username`, `email`, `emailVerified` and `avatarUrl`.
+- Existing Better Auth user hooks still apply: new accounts get an organization from day one, just like Google sign-ups.
+
+Docs: https://anyoauth.com/integrations/

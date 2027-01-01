@@ -106,3 +106,41 @@ export function GoogleButton({
     </Button>
   )
 }
+
+export function AnyOAuthButton({
+  redirectTo,
+  onError,
+}: {
+  redirectTo: string
+  onError: (message: string) => void
+}) {
+  const [pending, setPending] = useState(false)
+
+  async function signInWithAnyOAuth() {
+    setPending(true)
+    const { error } = await authClient.signIn.social({
+      provider: "anyoauth",
+      callbackURL: redirectTo,
+      errorCallbackURL: "/login?error=oauth",
+    })
+    // On success the browser is navigating to AnyOAuth.
+    if (error) {
+      setPending(false)
+      onError(error.message ?? "Unable to continue with AnyOAuth.")
+    }
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className="h-10 w-full"
+      disabled={pending}
+      onClick={signInWithAnyOAuth}
+    >
+      {pending && <Loader2 className="animate-spin" />}
+      Continue with AnyOAuth
+    </Button>
+  )
+}
