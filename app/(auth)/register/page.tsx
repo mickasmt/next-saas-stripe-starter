@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { AuthForm } from "@/components/auth/auth-form"
 import { siteConfig } from "@/config/site"
+import { isAnyOAuthConfigured } from "@/lib/auth/anyoauth"
 import { getSafeRedirect } from "@/lib/auth/redirect"
 import { buildMetadata } from "@/lib/metadata"
 
@@ -34,6 +35,7 @@ export default async function RegisterPage({
       <AuthForm
         redirectTo={redirectTo}
         googleEnabled={Boolean(process.env.GOOGLE_CLIENT_ID)}
+        anyOAuthEnabled={isAnyOAuthConfigured()}
       />
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

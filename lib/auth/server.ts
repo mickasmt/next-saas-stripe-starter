@@ -5,10 +5,11 @@ import { stripe } from "@better-auth/stripe"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { nextCookies } from "better-auth/next-js"
-import { admin, oneTap, organization } from "better-auth/plugins"
+import { admin, genericOAuth, oneTap, organization } from "better-auth/plugins"
 import { eq } from "drizzle-orm"
 import { revalidateTag } from "next/cache"
 
+import { buildAnyOAuthConfig } from "@/lib/auth/anyoauth"
 import { prepareAccountDeletion } from "@/lib/auth/delete-account"
 import { isOrganizationManager, isPlatformAdmin } from "@/lib/auth/roles"
 import { db } from "@/lib/db"
@@ -24,6 +25,7 @@ import { PRICES_CACHE_TAG } from "@/modules/billing/prices-tag"
 const secret =
   process.env.BETTER_AUTH_SECRET || crypto.randomUUID() + crypto.randomUUID()
 const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000"
+const anyOAuthConfig = buildAnyOAuthConfig()
 
 export const auth = betterAuth({
   secret,
@@ -128,6 +130,7 @@ export const auth = betterAuth({
     organization({
       teams: { enabled: true },
     }),
+    ...(anyOAuthConfig ? [genericOAuth({ config: [anyOAuthConfig] })] : []),
     stripe({
       stripeClient,
       stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",

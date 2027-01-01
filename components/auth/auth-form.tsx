@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  AnyOAuthButton,
   AuthDivider,
   AuthField,
   GoogleButton,
@@ -13,10 +14,12 @@ import {
 export function AuthForm({
   redirectTo,
   googleEnabled,
+  anyOAuthEnabled,
   initialError,
 }: {
   redirectTo: string
   googleEnabled: boolean
+  anyOAuthEnabled: boolean
   initialError?: string | null
 }) {
   return (
@@ -45,10 +48,17 @@ export function AuthForm({
         </SubmitButton>
       </form>
 
-      {googleEnabled && (
+      {(googleEnabled || anyOAuthEnabled) && (
         <>
           <AuthDivider />
-          <GoogleButton redirectTo={redirectTo} onError={() => {}} />
+          <div className="grid gap-3">
+            {googleEnabled && (
+              <GoogleButton redirectTo={redirectTo} onError={() => {}} />
+            )}
+            {anyOAuthEnabled && (
+              <AnyOAuthButton redirectTo={redirectTo} onError={() => {}} />
+            )}
+          </div>
         </>
       )}
     </div>
